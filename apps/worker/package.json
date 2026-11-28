@@ -1,0 +1,24 @@
+{
+  "name": "worker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sitepulse/database": "workspace:*",
+    "@sitepulse/queue": "workspace:*",
+    "@sitepulse/redis": "workspace:*",
+    "bullmq": "^6.7.10",
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "26.4.1",
+    "typescript": "7.0.2"
+  }
+}
