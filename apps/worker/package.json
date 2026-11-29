@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@sitepulse/database": "workspace:*",
+    "@sitepulse/monitoring": "workspace:*",
     "@sitepulse/queue": "workspace:*",
     "@sitepulse/redis": "workspace:*",
     "bullmq": "^6.7.10",

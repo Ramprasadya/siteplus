@@ -72,6 +72,9 @@ importers:
       '@sitepulse/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@sitepulse/monitoring':
+        specifier: workspace:*
+        version: link:../../packages/monitoring
       '@sitepulse/queue':
         specifier: workspace:*
         version: link:../../packages/queue
@@ -149,6 +152,18 @@ importers:
       globals:
         specifier: 17.12.0
         version: 17.12.0
+
+  packages/monitoring:
+    devDependencies:
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 26.4.1
+        version: 26.4.1
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
 
   packages/queue:
     dependencies:
