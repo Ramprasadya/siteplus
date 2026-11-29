@@ -18,7 +18,7 @@ const MONITOR_ID = "000000000000000000000002";
 
 const WORKSPACE_ID = "000000000000000000000001";
 
-export async function POST() {
+export async function POST() : Promise<NextResponse> {
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json(
       { message: "Not found" },
@@ -84,7 +84,7 @@ export async function POST() {
   }
 }
 
-export async function GET() {
+export async function GET(): Promise<NextResponse> {
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json(
       { message: "Not found" },
@@ -101,7 +101,6 @@ export async function GET() {
       success: true,
       scheduler: scheduler ?? null,
     });
-
   } catch (error) {
     console.error("Scheduler error:", error);
 
@@ -115,7 +114,7 @@ export async function GET() {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(): Promise<NextResponse> {
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json(
       { message: "Not found" },
