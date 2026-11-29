@@ -10,6 +10,7 @@ export interface IMonitorCheck {
   checkedAt: Date;
   createdAt: Date;
   updatedAt: Date;
+  jobId: string;
 }
 
 const monitorCheckSchema = new Schema<IMonitorCheck>(
@@ -19,7 +20,11 @@ const monitorCheckSchema = new Schema<IMonitorCheck>(
       ref: "Monitor",
       required: true,
     },
-
+    jobId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
     workspaceId: {
       type: Schema.Types.ObjectId,
       ref: "Workspace",

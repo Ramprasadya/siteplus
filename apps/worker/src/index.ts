@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 
 import { Worker } from "bullmq";
@@ -9,16 +10,25 @@ import {
   JOB_NAMES,
 } from "@sitepulse/queue";
 
+import { processHttpCheck } from "./processors/http-check.processor";
+
 const connection = createQueueConnection("worker");
 
 const worker = new Worker(
   QUEUE_NAMES.MONITORING,
 
+  // BullMQ automatically provides the job parameter
   async (job) => {
     console.log("Processing job:", job.id);
     console.log("Job name:", job.name);
     console.log("Job data:", job.data);
 
+    // Handle HTTP monitoring jobs
+    if (job.name === JOB_NAMES.HTTP_CHECK) {
+      return await processHttpCheck(job);
+    }
+
+    // Handle test jobs
     if (job.name === JOB_NAMES.TEST) {
       await new Promise((resolve) => {
         setTimeout(resolve, 2000);
