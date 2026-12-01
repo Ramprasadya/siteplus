@@ -3,6 +3,8 @@ import type {
   HttpCheckResult,
 } from "./types";
 
+
+
 const ALLOWED_URLS = new Set([
   "https://example.com/",
 ]);

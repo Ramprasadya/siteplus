@@ -4,7 +4,8 @@ import {
   connectDB,
   Monitor,
   MonitorCheck,
-} from "@sitepulse/database";
+  evaluateIncident,
+} from "@sitepulse/database"; 
 
 import { checkHttp } from "@sitepulse/monitoring";
 
@@ -99,13 +100,22 @@ export async function processHttpCheck(
     }
   );
 
-  return {
-    monitorId,
-    checkId: check._id.toString(),
-    url: monitor.url,
-    status: check.status,
-    statusCode: check.statusCode,
-    responseTime: check.responseTime,
-    checkedAt: check.checkedAt,
-  };
+  const incident = await evaluateIncident(
+  monitor._id.toString(),
+  monitor.workspaceId.toString(),
+  check._id.toString()
+);
+
+console.log("Incident evaluation:", incident);
+
+ return {
+  monitorId,
+  checkId: check._id.toString(),
+  url: monitor.url,
+  status: check.status,
+  statusCode: check.statusCode,
+  responseTime: check.responseTime,
+  checkedAt: check.checkedAt,
+  incident,
+};
 }

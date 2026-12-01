@@ -17,3 +17,17 @@ export type {
   AnalyticsRange,
   MonitorAnalytics,
 } from "./services/monitor-analytics.service";
+
+export { Incident } from "./models/incident.model";
+
+export type {
+  IIncident,
+} from "./models/incident.model";
+
+export {
+  evaluateIncident,
+} from "./services/incident.service";
+
+export type {
+  IncidentResult,
+} from "./services/incident.service";
