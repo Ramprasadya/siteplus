@@ -26,10 +26,15 @@ export async function GET(
   try {
     await connectDB();
 
-    const status =
+    const requestedStatus =
       request.nextUrl.searchParams.get("status") || "all";
 
-    if (!["all", "open", "resolved"].includes(status)) {
+
+    if (
+      requestedStatus !== "all" &&
+      requestedStatus !== "open" &&
+      requestedStatus !== "resolved"
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -38,6 +43,8 @@ export async function GET(
         { status: 400 }
       );
     }
+
+    const status = requestedStatus as "all" | "open" | "resolved";
 
     const filter = {
       monitorId: MONITOR_ID,
