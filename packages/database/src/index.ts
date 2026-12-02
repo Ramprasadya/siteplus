@@ -31,3 +31,7 @@ export {
 export type {
   IncidentResult,
 } from "./services/incident.service";
+
+export { User } from "./models/user.model";
+
+export type { IUser } from "./models/user.model";

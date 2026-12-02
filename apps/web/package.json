@@ -15,7 +15,9 @@
     "@sitepulse/database": "workspace:*",
     "@sitepulse/queue": "workspace:*",
     "@sitepulse/redis": "workspace:*",
+    "@sitepulse/validation": "workspace:*",
     "axios": "^1.21.1",
+    "bcryptjs": "^3.0.3",
     "next": "16.3.8",
     "react": "19.2.8",
     "react-dom": "19.2.8"
