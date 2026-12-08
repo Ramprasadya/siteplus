@@ -35,3 +35,25 @@ export type {
 export { User } from "./models/user.model";
 
 export type { IUser } from "./models/user.model";
+
+export { Workspace } from "./models/workspace.model";
+
+export type {
+  IWorkspace,
+  WorkspaceType,
+} from "./models/workspace.model";
+
+export {
+  WorkspaceMember,
+} from "./models/workspace-member.model";
+
+export type {
+  IWorkspaceMember,
+  WorkspaceRole,
+} from "./models/workspace-member.model";
+
+export {
+  createWorkspace,
+  ensurePersonalWorkspace,
+  getUserWorkspaces,
+} from "./services/workspace.service";
