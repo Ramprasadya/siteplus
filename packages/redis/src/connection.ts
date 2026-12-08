@@ -3,6 +3,11 @@ import Redis from "ioredis";
 const globalForRedis = globalThis as typeof globalThis & {
   redisClient?: Redis;
 };
+let connecting: Promise<void> | null = null;
+
+function isRedisReady(redis: Redis): boolean {
+  return redis.status === "ready";
+}
 
 export function getRedis(): Redis {
   if (globalForRedis.redisClient) {
@@ -27,6 +32,34 @@ export function getRedis(): Redis {
   });
 
   globalForRedis.redisClient = redis;
+
+  return redis;
+}
+
+
+
+export async function getReadyRedis(): Promise<Redis> {
+  const redis = getRedis();
+
+  if (isRedisReady(redis)) {
+    return redis;
+  }
+
+  if (redis.status === "wait") {
+    if (!connecting) {
+      connecting = redis.connect().finally(() => {
+        connecting = null;
+      });
+    }
+  }
+
+  if (connecting) {
+    await connecting;
+  }
+
+  if (!isRedisReady(redis)) {
+    throw new Error("Redis is unavailable");
+  }
 
   return redis;
 }

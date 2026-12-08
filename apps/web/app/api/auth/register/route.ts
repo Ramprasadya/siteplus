@@ -1,5 +1,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import {
+  checkRegistrationLimit,
+} from "../../../../lib/auth/security";
 
 import bcrypt from "bcryptjs";
 
@@ -59,6 +62,24 @@ export async function POST(
       email,
       password,
     } = validation.data;
+
+    const limit = await checkRegistrationLimit(email);
+
+if (!limit.allowed) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Too many registration attempts. Try again later.",
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(limit.retryAfter),
+        "X-RateLimit-Remaining": String(limit.remaining),
+      },
+    }
+  );
+}
 
     // Step 2: Connect to MongoDB.
     await connectDB();

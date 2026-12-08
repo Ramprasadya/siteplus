@@ -4,6 +4,12 @@ import Credentials from "next-auth/providers/credentials";
 
 import bcrypt from "bcryptjs";
 
+import "server-only";
+
+import {
+  checkLoginLimit,
+} from "./lib/auth/security";
+
 import {
   connectDB,
   User,
@@ -45,48 +51,70 @@ const {
         },
       },
 
-      async authorize(credentials) {
+     
+async authorize(credentials) {
 
-        // Validate input.
-        const validation =
-          loginSchema.safeParse(credentials);
+  const validation =
+    loginSchema.safeParse(credentials);
 
-        if (!validation.success) {
-          return null;
-        }
+  if (!validation.success) {
+    return null;
+  }
 
-        const { email, password } = validation.data;
+  const { email, password } = validation.data;
 
-        await connectDB();
+  // 1. Rate limiting.
+  const limit = await checkLoginLimit(email);
 
-        // Retrieve the password hash explicitly.
-        const user = await User.findOne({
-          email,
-          isActive: true,
-        }).select("+passwordHash");
+  if (!limit.allowed) {
+    return null;
+  }
 
-        if (!user || !user.passwordHash) {
-          return null;
-        }
+  // 2. Retrieve user.
+  await connectDB();
 
-        // Verify the password.
-        const isPasswordValid = await bcrypt.compare(
-          password,
-          user.passwordHash
-        );
+  const user = await User.findOne({
+    email,
+    isActive: true,
+  }).select("+passwordHash");
 
-        if (!isPasswordValid) {
-          return null;
-        }
+  // 3. Reduce timing differences.
+  const dummyHash =
+    process.env.AUTH_DUMMY_PASSWORD_HASH;
 
-        // Return safe user information only.
-        return {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          image: user.image,
-        };
-      },
+  if (!dummyHash) {
+    throw new Error(
+      "AUTH_DUMMY_PASSWORD_HASH is not configured"
+    );
+  }
+
+  const passwordHash =
+    user?.passwordHash || dummyHash;
+
+  // Perform comparison in either case.
+  const isPasswordValid = await bcrypt.compare(
+    password,
+    passwordHash
+  );
+
+  // 4. Reject invalid credentials.
+  if (
+    !user ||
+    !user.passwordHash ||
+    !isPasswordValid
+  ) {
+    return null;
+  }
+
+  // 5. Return authenticated user.
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    image: user.image,
+  };
+}
+
     }),
   ],
 
