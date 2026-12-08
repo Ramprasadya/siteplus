@@ -38,8 +38,21 @@ export default async function LoginPage({
   }
 
   return (
+     <>
+    {params.error && (
+      <p
+        role="alert"
+        className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+      >
+        {params.error === "OAuthAccountNotLinked"
+          ? "This email is associated with another sign-in method. Please use your original login method."
+          : "Unable to sign in. Please try again."}
+      </p>
+    )}
+
     <LoginForm
       registered={params.registered === "true"}
     />
+  </>
   );
 }

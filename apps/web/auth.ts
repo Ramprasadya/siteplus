@@ -1,23 +1,14 @@
 
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-
 import bcrypt from "bcryptjs";
-
 import "server-only";
-
-import {
-  checkLoginLimit,
-} from "./lib/auth/security";
-
-import {
-  connectDB,
-  User,
-} from "@sitepulse/database";
-
-import {
-  loginSchema,
-} from "@sitepulse/validation";
+import { checkLoginLimit } from "./lib/auth/security";
+import { connectDB, User } from "@sitepulse/database";
+import { loginSchema } from "@sitepulse/validation";
+import Google from "next-auth/providers/google";
+import GitHub from "next-auth/providers/github";
+import { authAdapter } from "./lib/auth/adapter";
 
 const {
   handlers,
@@ -26,16 +17,19 @@ const {
   signOut,
 } = NextAuth({
 
+  adapter: authAdapter,
+
   session: {
     strategy: "jwt",
     maxAge: 24 * 60 * 60,
   },
-
   pages: {
     signIn: "/login",
   },
 
   providers: [
+    Google,
+    GitHub,
     Credentials({
       name: "Credentials",
 
@@ -51,69 +45,69 @@ const {
         },
       },
 
-     
-async authorize(credentials) {
 
-  const validation =
-    loginSchema.safeParse(credentials);
+      async authorize(credentials) {
 
-  if (!validation.success) {
-    return null;
-  }
+        const validation =
+          loginSchema.safeParse(credentials);
 
-  const { email, password } = validation.data;
+        if (!validation.success) {
+          return null;
+        }
 
-  // 1. Rate limiting.
-  const limit = await checkLoginLimit(email);
+        const { email, password } = validation.data;
 
-  if (!limit.allowed) {
-    return null;
-  }
+        // 1. Rate limiting.
+        const limit = await checkLoginLimit(email);
 
-  // 2. Retrieve user.
-  await connectDB();
+        if (!limit.allowed) {
+          return null;
+        }
 
-  const user = await User.findOne({
-    email,
-    isActive: true,
-  }).select("+passwordHash");
+        // 2. Retrieve user.
+        await connectDB();
 
-  // 3. Reduce timing differences.
-  const dummyHash =
-    process.env.AUTH_DUMMY_PASSWORD_HASH;
+        const user = await User.findOne({
+          email,
+          isActive: true,
+        }).select("+passwordHash");
 
-  if (!dummyHash) {
-    throw new Error(
-      "AUTH_DUMMY_PASSWORD_HASH is not configured"
-    );
-  }
+        // 3. Reduce timing differences.
+        const dummyHash =
+          process.env.AUTH_DUMMY_PASSWORD_HASH;
 
-  const passwordHash =
-    user?.passwordHash || dummyHash;
+        if (!dummyHash) {
+          throw new Error(
+            "AUTH_DUMMY_PASSWORD_HASH is not configured"
+          );
+        }
 
-  // Perform comparison in either case.
-  const isPasswordValid = await bcrypt.compare(
-    password,
-    passwordHash
-  );
+        const passwordHash =
+          user?.passwordHash || dummyHash;
 
-  // 4. Reject invalid credentials.
-  if (
-    !user ||
-    !user.passwordHash ||
-    !isPasswordValid
-  ) {
-    return null;
-  }
+        // Perform comparison in either case.
+        const isPasswordValid = await bcrypt.compare(
+          password,
+          passwordHash
+        );
 
-  // 5. Return authenticated user.
-  return {
-    id: user._id.toString(),
-    name: user.name,
-    email: user.email,
-    image: user.image,
-  };
-}
+        // 4. Reject invalid credentials.
+        if (
+          !user ||
+          !user.passwordHash ||
+          !isPasswordValid
+        ) {
+          return null;
+        }
+
+        // 5. Return authenticated user.
+        return {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        };
+      }
 
     }),
   ],
@@ -134,6 +128,44 @@ async authorize(credentials) {
       }
 
       return session;
+    },
+
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "credentials") {
+        return true;
+      }
+
+      if (
+        account?.provider !== "google" &&
+        account?.provider !== "github"
+      ) {
+        return false;
+      }
+
+      if (!user.email) {
+        return false;
+      }
+
+      if (
+        account.provider === "google" &&
+        profile?.email_verified !== true
+      ) {
+        return false;
+      }
+
+      await connectDB();
+
+      const existingUser = await User.findOne({
+        email: user.email.trim().toLowerCase(),
+      })
+        .select("isActive")
+        .lean();
+
+      if (existingUser && !existingUser.isActive) {
+        return false;
+      }
+
+      return true;
     },
 
   },

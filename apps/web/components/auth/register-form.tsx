@@ -3,17 +3,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import {
   registerSchema,
   type RegisterInput,
 } from "@sitepulse/validation";
-
 import { AuthInput } from "./auth-input";
 import { AuthSubmitButton } from "./auth-submit-button";
+import { SocialLogin } from "./social-login";
 
 export function RegisterForm() {
 
@@ -113,6 +111,10 @@ export function RegisterForm() {
       <p className="mt-2 text-sm text-zinc-500">
         Start monitoring your websites with SitePulse.
       </p>
+
+      <div className="mt-8">
+        <SocialLogin />
+      </div>
 
       <form
         noValidate

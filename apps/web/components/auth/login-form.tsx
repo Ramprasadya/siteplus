@@ -2,19 +2,16 @@
 "use client";
 
 import Link from "next/link";
-
 import { signIn } from "next-auth/react";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import {
   loginSchema,
   type LoginInput,
 } from "@sitepulse/validation";
-
 import { AuthInput } from "./auth-input";
 import { AuthSubmitButton } from "./auth-submit-button";
+import { SocialLogin } from "./social-login";
 
 interface LoginFormProps {
   registered?: boolean;
@@ -92,6 +89,10 @@ export function LoginForm({
           Account created successfully. Please sign in.
         </p>
       )}
+
+      <div className="mt-8">
+        <SocialLogin />
+      </div>
 
       <form
         noValidate
