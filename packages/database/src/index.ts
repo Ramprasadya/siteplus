@@ -57,3 +57,22 @@ export {
   ensurePersonalWorkspace,
   getUserWorkspaces,
 } from "./services/workspace.service";
+
+export {
+  PERMISSIONS,
+  ROLE_PERMISSIONS,
+  hasPermission,
+} from "./permissions/workspace.permissions";
+
+export type {
+  Permission,
+} from "./permissions/workspace.permissions";
+
+export {
+  getWorkspaceAccess,
+  isValidObjectId,
+} from "./services/workspace-access.service";
+
+export type {
+  WorkspaceAccess,
+} from "./services/workspace-access.service";
