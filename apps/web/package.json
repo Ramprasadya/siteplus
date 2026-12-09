@@ -15,6 +15,7 @@
     "@hookform/resolvers": "^7.0.10",
     "@repo/ui": "workspace:*",
     "@sitepulse/database": "workspace:*",
+    "@sitepulse/monitoring": "workspace:*",
     "@sitepulse/queue": "workspace:*",
     "@sitepulse/redis": "workspace:*",
     "@sitepulse/validation": "workspace:*",

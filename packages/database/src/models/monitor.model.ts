@@ -15,7 +15,14 @@ export interface IMonitor {
   lastStatusCode: number | null;
   createdAt: Date;
   updatedAt: Date;
+  scheduleStatus: ScheduleStatus;
+  scheduleError: string | null;
 }
+
+export type ScheduleStatus =
+  | "pending"
+  | "scheduled"
+  | "failed";
 
 const monitorSchema = new Schema<IMonitor>(
   {
@@ -88,6 +95,17 @@ const monitorSchema = new Schema<IMonitor>(
       type: Number,
       default: null,
     },
+    scheduleStatus: {
+      type: String,
+      enum: ["pending", "scheduled", "failed"],
+      default: "pending",
+      required: true,
+    },
+
+    scheduleError: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -105,6 +123,12 @@ monitorSchema.index({
   lastCheckedAt: 1,
 });
 
+monitorSchema.index({
+  scheduleStatus: 1,
+  isActive: 1,
+});
+
 export const Monitor =
   (mongoose.models.Monitor as Model<IMonitor> | undefined) ||
   mongoose.model<IMonitor>("Monitor", monitorSchema);
+  

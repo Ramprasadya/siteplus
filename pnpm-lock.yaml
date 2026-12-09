@@ -36,6 +36,9 @@ importers:
       '@sitepulse/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@sitepulse/monitoring':
+        specifier: workspace:*
+        version: link:../../packages/monitoring
       '@sitepulse/queue':
         specifier: workspace:*
         version: link:../../packages/queue
