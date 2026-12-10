@@ -5,7 +5,7 @@ import {
   Monitor,
   MonitorCheck,
   evaluateIncident,
-} from "@sitepulse/database"; 
+} from "@sitepulse/database";
 
 import { checkHttp } from "@sitepulse/monitoring";
 
@@ -41,6 +41,7 @@ export async function processHttpCheck(
     };
   }
 
+  const configVersion = monitor.configVersion;
   const jobId = job.id;
 
   // Check whether this job has already saved a result.
@@ -52,6 +53,20 @@ export async function processHttpCheck(
       method: monitor.method,
       timeout: monitor.timeout,
     });
+
+    const currentMonitor = await Monitor.exists({
+      _id: monitor._id,
+      workspaceId: monitor.workspaceId,
+      isActive: true,
+      configVersion,
+    });
+
+    if (!currentMonitor) {
+      return {
+        skipped: true,
+        reason: "Monitor configuration changed",
+      };
+    }
 
     // Insert only if this job has no existing result.
     check = await MonitorCheck.findOneAndUpdate(
@@ -101,21 +116,21 @@ export async function processHttpCheck(
   );
 
   const incident = await evaluateIncident(
-  monitor._id.toString(),
-  monitor.workspaceId.toString(),
-  check._id.toString()
-);
+    monitor._id.toString(),
+    monitor.workspaceId.toString(),
+    check._id.toString()
+  );
 
-console.log("Incident evaluation:", incident);
+  console.log("Incident evaluation:", incident);
 
- return {
-  monitorId,
-  checkId: check._id.toString(),
-  url: monitor.url,
-  status: check.status,
-  statusCode: check.statusCode,
-  responseTime: check.responseTime,
-  checkedAt: check.checkedAt,
-  incident,
-};
+  return {
+    monitorId,
+    checkId: check._id.toString(),
+    url: monitor.url,
+    status: check.status,
+    statusCode: check.statusCode,
+    responseTime: check.responseTime,
+    checkedAt: check.checkedAt,
+    incident,
+  };
 }

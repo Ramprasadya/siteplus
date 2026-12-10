@@ -6,25 +6,40 @@ import {
 } from "@sitepulse/queue";
 
 async function main() {
-
   const monitorId = process.argv[2];
 
   if (!monitorId) {
     throw new Error("Provide a monitor ID");
   }
 
-  const result = await getMonitorSchedule(
-    monitorId
+  const queue = getMonitoringQueue();
+
+  console.log("Queue name:", queue.name);
+
+  console.log("Searching for:", `monitor-${monitorId}`);
+
+  const scheduler = await getMonitorSchedule(monitorId);
+
+  console.log("Monitor scheduler:", scheduler);
+
+  const allSchedulers = await queue.getJobSchedulers(
+    0,
+    -1,
+    true
   );
 
-  console.log(result);
+  console.log("Total schedulers:", allSchedulers.length);
+
+  console.dir(allSchedulers, { depth: null });
+
+  console.log(
+    "Job counts:",
+    await queue.getJobCounts()
+  );
 }
 
 main()
-  .catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-  })
+  .catch(console.error)
   .finally(async () => {
     await getMonitoringQueue().close();
   });

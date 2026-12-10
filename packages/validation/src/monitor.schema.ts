@@ -52,6 +52,20 @@ export const createMonitorSchema = z.object({
 
 }).strict();
 
+
 export type CreateMonitorInput = z.infer<
   typeof createMonitorSchema
+>;
+
+export const updateMonitorSchema = createMonitorSchema
+  .partial()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    {
+      message: "At least one field must be provided",
+    }
+  );
+
+export type UpdateMonitorInput = z.infer<
+  typeof updateMonitorSchema
 >;

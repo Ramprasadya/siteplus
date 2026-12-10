@@ -25,3 +25,11 @@ export {
 export type {
   CreateMonitorInput,
 } from "./monitor.schema";
+
+export {
+  updateMonitorSchema,
+} from "./monitor.schema";
+
+export type {
+  UpdateMonitorInput,
+} from "./monitor.schema";
