@@ -1,6 +1,8 @@
 
 import "dotenv/config";
 
+import { setServers } from "node:dns";
+
 import { Worker } from "bullmq";
 
 import { createQueueConnection } from "@sitepulse/redis";
@@ -11,6 +13,15 @@ import {
 } from "@sitepulse/queue";
 
 import { processHttpCheck } from "./processors/http-check.processor";
+
+const dnsServers = process.env.DNS_SERVERS
+  ?.split(",")
+  .map((server) => server.trim())
+  .filter(Boolean);
+
+if (dnsServers?.length) {
+  setServers(dnsServers);
+}
 
 const connection = createQueueConnection("worker");
 

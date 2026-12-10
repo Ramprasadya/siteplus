@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 
 import {
   Globe,
@@ -201,20 +202,20 @@ export function MonitorList({
           </p>
 
           {monitors.length === 0 &&
-           permissions.canCreate && (
+            permissions.canCreate && (
 
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedMonitor(undefined);
-                setFormOpen(true);
-              }}
-              className="mt-5 rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white"
-            >
-              Create monitor
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMonitor(undefined);
+                  setFormOpen(true);
+                }}
+                className="mt-5 rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white"
+              >
+                Create monitor
+              </button>
 
-          )}
+            )}
 
         </div>
 
@@ -244,9 +245,12 @@ export function MonitorList({
 
                 <div className="min-w-0">
 
-                  <h2 className="font-semibold">
+                  <Link
+                    href={`/dashboard/${workspaceId}/monitors/${monitor.id}`}
+                    className="font-semibold transition-colors hover:text-emerald-600 hover:underline"
+                  >
                     {monitor.name}
-                  </h2>
+                  </Link>
 
                   <p className="max-w-xs truncate text-sm text-zinc-500">
                     {monitor.url}
@@ -323,10 +327,10 @@ export function MonitorList({
                 <p className="mt-1 text-sm font-medium">
                   {monitor.lastCheckedAt
                     ? new Date(
-                        monitor.lastCheckedAt
-                      ).toLocaleString("en-IN", {
-                        timeZone: "Asia/Kolkata",
-                      })
+                      monitor.lastCheckedAt
+                    ).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })
                     : "Not checked yet"}
                 </p>
 

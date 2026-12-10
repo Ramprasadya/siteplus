@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import dns from 'dns'
 
 type MongooseCache = {
   conn: typeof mongoose | null;
@@ -13,6 +14,8 @@ const cached = (globalForMongoose.mongooseCache ??= {
   conn: null,
   promise: null,
 });
+
+
 
 export async function connectDB() {
   const MONGODB_URI = process.env.MONGODB_URI;

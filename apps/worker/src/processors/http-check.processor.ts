@@ -14,8 +14,8 @@ import type { HttpCheckJobData } from "@sitepulse/queue";
 export async function processHttpCheck(
   job: Job<HttpCheckJobData>
 ) {
+  
   const { monitorId } = job.data;
-
   if (!job.id) {
     throw new Error("Job ID is missing");
   }
@@ -26,6 +26,7 @@ export async function processHttpCheck(
   await MonitorCheck.init();
 
   const monitor = await Monitor.findById(monitorId);
+
 
   if (!monitor) {
     return {
