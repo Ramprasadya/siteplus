@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
+import { Bell } from "lucide-react";
 import {
   Activity,
   LayoutDashboard,
@@ -80,6 +80,12 @@ export function Sidebar({
       icon: Settings,
       enabled: false,
     },
+    {
+      label: "Notifications",
+      href: `/dashboard/${workspaceId}/notifications`,
+      icon: Bell,
+      disabled: false,
+    }
   ];
 
   return (
@@ -115,7 +121,7 @@ export function Sidebar({
             item.href === baseUrl
               ? pathname === item.href
               : pathname === item.href ||
-                pathname.startsWith(`${item.href}/`);
+              pathname.startsWith(`${item.href}/`);
 
           if (!item.enabled) {
             return (
@@ -138,11 +144,10 @@ export function Sidebar({
               key={item.href}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors ${
-                isActive
+              className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors ${isActive
                   ? "bg-zinc-200 font-medium text-zinc-900"
                   : "text-zinc-600 hover:bg-zinc-100"
-              }`}
+                }`}
             >
               <Icon size={18} />
               {item.label}

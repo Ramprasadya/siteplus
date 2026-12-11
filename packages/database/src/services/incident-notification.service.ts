@@ -8,72 +8,92 @@ import { Monitor } from "../models/monitor.model";
 import { createNotification } from "./notification.service";
 
 import type {
-  NotificationEvent,
+    NotificationEvent,
 } from "../models/notification.model";
 
 interface IncidentNotificationInput {
-  workspaceId: string;
-  monitorId: string;
-  incidentId: string;
+    workspaceId: string;
+    monitorId: string;
+    incidentId: string;
 
-  event: NotificationEvent;
+    event: NotificationEvent;
 
-  statusCode: number | null;
-  occurredAt: Date;
+    statusCode: number | null;
+    occurredAt: Date;
 
-  duration?: number | null;
+    duration?: number | null;
 }
 
 export async function createIncidentNotification(
-  input: IncidentNotificationInput,
-  session: ClientSession
+    input: IncidentNotificationInput,
+    session: ClientSession
 ) {
-  const workspace = await Workspace.findById(
-    input.workspaceId
-  ).session(session);
+    const workspace = await Workspace.findById(
+        input.workspaceId
+    ).session(session);
 
-  if (!workspace) {
-    return null;
-  }
+    if (!workspace) {
+        return null;
+    }
 
-  const owner = await User.findOne({
-    _id: workspace.ownerId,
-    isActive: true,
-  })
-    .select("email")
-    .session(session);
+    const settings = workspace.notificationSettings;
 
-  if (!owner?.email) {
-    return null;
-  }
+    if (settings?.emailEnabled === false) {
+        return null;
+    }
 
-  const monitor = await Monitor.findOne({
-    _id: input.monitorId,
-    workspaceId: input.workspaceId,
-  }).session(session);
+    if (
+        input.event === "incident.opened" &&
+        settings?.downtimeAlerts === false
+    ) {
+        return null;
+    }
 
-  if (!monitor) {
-    return null;
-  }
+    if (
+        input.event === "incident.resolved" &&
+        settings?.recoveryAlerts === false
+    ) {
+        return null;
+    }
 
-  return createNotification(
-    {
-      workspaceId: input.workspaceId,
-      monitorId: input.monitorId,
-      incidentId: input.incidentId,
+    const owner = await User.findOne({
+        _id: workspace.ownerId,
+        isActive: true,
+    })
+        .select("email")
+        .session(session);
 
-      event: input.event,
+    if (!owner?.email) {
+        return null;
+    }
 
-      recipient: owner.email,
+    const monitor = await Monitor.findOne({
+        _id: input.monitorId,
+        workspaceId: input.workspaceId,
+    }).session(session);
 
-      monitorName: monitor.name,
-      monitorUrl: monitor.url,
+    if (!monitor) {
+        return null;
+    }
 
-      statusCode: input.statusCode,
-      occurredAt: input.occurredAt,
+    return createNotification(
+        {
+            workspaceId: input.workspaceId,
+            monitorId: input.monitorId,
+            incidentId: input.incidentId,
 
-      duration: input.duration ?? null,
-    },
-    session
-  );
+            event: input.event,
+
+            recipient: owner.email,
+
+            monitorName: monitor.name,
+            monitorUrl: monitor.url,
+
+            statusCode: input.statusCode,
+            occurredAt: input.occurredAt,
+
+            duration: input.duration ?? null,
+        },
+        session
+    );
 }

@@ -33,3 +33,11 @@ export {
 export type {
   UpdateMonitorInput,
 } from "./monitor.schema";
+
+export {
+  notificationSettingsSchema,
+} from "./notification.schema";
+
+export type {
+  NotificationSettingsInput,
+} from "./notification.schema";

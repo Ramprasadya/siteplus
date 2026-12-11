@@ -10,6 +10,13 @@ export interface IWorkspace {
   type: WorkspaceType;
   createdAt: Date;
   updatedAt: Date;
+  notificationSettings: NotificationSettings;
+}
+
+export interface NotificationSettings {
+  emailEnabled: boolean;
+  downtimeAlerts: boolean;
+  recoveryAlerts: boolean;
 }
 
 const workspaceSchema = new Schema<IWorkspace>(
@@ -40,6 +47,22 @@ const workspaceSchema = new Schema<IWorkspace>(
       enum: ["personal", "team"],
       default: "team",
       required: true,
+    },
+    notificationSettings: {
+      emailEnabled: {
+        type: Boolean,
+        default: true,
+      },
+
+      downtimeAlerts: {
+        type: Boolean,
+        default: true,
+      },
+
+      recoveryAlerts: {
+        type: Boolean,
+        default: true,
+      },
     },
   },
   {

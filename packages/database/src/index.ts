@@ -28,9 +28,9 @@ export {
   evaluateIncident,
 } from "./services/incident.service";
 
-export type {
-  IncidentResult,
-} from "./services/incident.service";
+// export type {
+//   IncidentResult,
+// } from "./services/incident.service";
 
 export { User } from "./models/user.model";
 
@@ -94,3 +94,7 @@ export {
 export {
   createIncidentNotification,
 } from "./services/incident-notification.service";
+
+export type {
+  NotificationSettings,
+} from "./models/workspace.model";
