@@ -23,7 +23,7 @@ async function main() {
       workspaceId,
       name: "Incident Test Monitor",
       url: "https://example.com",
-      isActive: false,
+      isActive: true,
     });
 
     monitorId = monitor._id.toString();
@@ -67,7 +67,7 @@ async function main() {
       console.log({
         check: index + 1,
         status,
-        action: result.action,
+        event: result?.event ?? null,
       });
     }
 

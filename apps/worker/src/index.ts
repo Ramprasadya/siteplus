@@ -38,6 +38,8 @@ import {
   stopNotificationDispatcher,
 } from "./services/notification-dispatcher";
 
+import { validateWorkerEnv } from "./config/env";
+
 // ========================================
 // DNS Configuration
 // ========================================
@@ -56,7 +58,7 @@ if (dnsServers?.length) {
 // ========================================
 // Redis Connection
 // ========================================
-
+validateWorkerEnv();
 const connection = createQueueConnection("worker");
 
 let shuttingDown = false;

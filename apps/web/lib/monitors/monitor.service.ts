@@ -50,6 +50,19 @@ export async function createMonitor({
 
   await connectDB();
 
+  const MAX_MONITORS_PER_WORKSPACE = 10;
+
+const monitorCount = await Monitor.countDocuments({
+  workspaceId,
+});
+
+if (monitorCount >= MAX_MONITORS_PER_WORKSPACE) {
+  throw new MonitorError(
+    409,
+    `You can create a maximum of ${MAX_MONITORS_PER_WORKSPACE} monitors per workspace`
+  );
+}
+
   // Create the MongoDB document first.
   const monitor = await Monitor.create({
 
