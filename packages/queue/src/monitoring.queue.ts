@@ -2,8 +2,6 @@ import { Queue } from "bullmq";
 import { createQueueConnection } from "@sitepulse/redis";
 import { QUEUE_NAMES } from "./constants";
 
-let monitoringConnection:
-  ReturnType<typeof createQueueConnection> | null = null;
 
 const globalForQueue = globalThis as typeof globalThis & {
   monitoringQueue?: Queue;

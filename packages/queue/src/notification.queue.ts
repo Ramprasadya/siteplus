@@ -27,6 +27,7 @@ export interface EmailJobData {
   occurredAt: string;
 
   duration?: number | null;
+  notificationId?: string;
 }
 
 let notificationQueue:

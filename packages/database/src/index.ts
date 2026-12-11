@@ -76,3 +76,17 @@ export {
 export type {
   WorkspaceAccess,
 } from "./services/workspace-access.service";
+
+export {
+  Notification,
+} from "./models/notification.model";
+
+export type {
+  INotification,
+  NotificationEvent,
+  NotificationStatus,
+} from "./models/notification.model";
+
+export {
+  createNotification,
+} from "./services/notification.service";
