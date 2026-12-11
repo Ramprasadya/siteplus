@@ -19,6 +19,16 @@ import {
   stopSchedulerReconciliation,
 } from "./services/scheduler-reconciliation";
 
+
+import {
+  startNotificationWorker,
+  stopNotificationWorker,
+} from "./workers/notification.worker";
+
+import {
+  closeEmailTransporter,
+} from "./services/email.service";
+
 const dnsServers = process.env.DNS_SERVERS
   ?.split(",")
   .map((server) => server.trim())
@@ -38,7 +48,7 @@ const worker = new Worker(
     console.log("Processing job:", job.id);
     console.log("Job name:", job.name);
     console.log("Job data:", job.data);
-
+startNotificationWorker();
     // Handle HTTP monitoring jobs
     if (job.name === JOB_NAMES.HTTP_CHECK) {
       return await processHttpCheck(job);
@@ -87,6 +97,9 @@ let shuttingDown = false;
 
 async function shutdown() {
   if (shuttingDown) return;
+  await stopNotificationWorker();
+
+closeEmailTransporter();
 
   shuttingDown = true;
 

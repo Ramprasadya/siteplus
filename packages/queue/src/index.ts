@@ -10,3 +10,12 @@ export {
   removeMonitorSchedule,
   getMonitorSchedule,
 } from "./monitoring.scheduler";
+
+export {
+  getNotificationQueue,
+  enqueueEmail,
+} from "./notification.queue";
+
+export type {
+  EmailJobData,
+} from "./notification.queue";

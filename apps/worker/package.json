@@ -15,11 +15,13 @@
     "@sitepulse/redis": "workspace:*",
     "bullmq": "^6.7.10",
     "dotenv": "^18.0.10",
+    "nodemailer": "^10.6.6",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "26.4.1",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "7.0.2"
   }
 }
