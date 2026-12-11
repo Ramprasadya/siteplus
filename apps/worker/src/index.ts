@@ -14,6 +14,11 @@ import {
 
 import { processHttpCheck } from "./processors/http-check.processor";
 
+import {
+  startSchedulerReconciliation,
+  stopSchedulerReconciliation,
+} from "./services/scheduler-reconciliation";
+
 const dnsServers = process.env.DNS_SERVERS
   ?.split(",")
   .map((server) => server.trim())
