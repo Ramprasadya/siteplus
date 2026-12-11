@@ -3,6 +3,12 @@ import mongoose, { Schema, type Model } from "mongoose";
 
 export type WorkspaceType = "personal" | "team";
 
+export interface StatusPageSettings {
+  enabled: boolean;
+  title: string;
+  description: string;
+}
+
 export interface IWorkspace {
   name: string;
   slug: string;
@@ -11,6 +17,7 @@ export interface IWorkspace {
   createdAt: Date;
   updatedAt: Date;
   notificationSettings: NotificationSettings;
+  statusPage: StatusPageSettings;
 }
 
 export interface NotificationSettings {
@@ -62,6 +69,26 @@ const workspaceSchema = new Schema<IWorkspace>(
       recoveryAlerts: {
         type: Boolean,
         default: true,
+      },
+    },
+    statusPage: {
+      enabled: {
+        type: Boolean,
+        default: false,
+      },
+
+      title: {
+        type: String,
+        trim: true,
+        maxlength: 100,
+        default: "System Status",
+      },
+
+      description: {
+        type: String,
+        trim: true,
+        maxlength: 300,
+        default: "Live service availability",
       },
     },
   },

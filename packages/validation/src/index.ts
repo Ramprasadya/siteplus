@@ -41,3 +41,11 @@ export {
 export type {
   NotificationSettingsInput,
 } from "./notification.schema";
+
+export {
+  statusPageSchema,
+} from "./status-page.schema";
+
+export type {
+  StatusPageInput,
+} from "./status-page.schema";

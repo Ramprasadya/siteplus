@@ -19,6 +19,7 @@ export interface IMonitor {
   scheduleError: string | null;
   configVersion: number;
   lastManualCheckAt: Date | null;
+  isPublic: boolean;
 }
 
 export type ScheduleStatus =
@@ -58,6 +59,12 @@ const monitorSchema = new Schema<IMonitor>(
       type: String,
       enum: ["GET", "HEAD"],
       default: "GET",
+    },
+
+    isPublic: {
+      type: Boolean,
+      default: false,
+      required: true,
     },
 
     interval: {
@@ -144,6 +151,11 @@ monitorSchema.index({
 monitorSchema.index({
   scheduleStatus: 1,
   isActive: 1,
+});
+
+monitorSchema.index({
+  workspaceId: 1,
+  isPublic: 1,
 });
 
 export const Monitor =
