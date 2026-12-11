@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 import { setServers } from "node:dns";
@@ -10,15 +9,19 @@ import { createQueueConnection } from "@sitepulse/redis";
 import {
   QUEUE_NAMES,
   JOB_NAMES,
+  getMonitoringQueue,
 } from "@sitepulse/queue";
 
-import { processHttpCheck } from "./processors/http-check.processor";
+import { Monitor } from "@sitepulse/database";
+
+import {
+  processHttpCheck,
+} from "./processors/http-check.processor";
 
 import {
   startSchedulerReconciliation,
   stopSchedulerReconciliation,
 } from "./services/scheduler-reconciliation";
-
 
 import {
   startNotificationWorker,
@@ -29,6 +32,10 @@ import {
   closeEmailTransporter,
 } from "./services/email.service";
 
+// ========================================
+// DNS Configuration
+// ========================================
+
 const dnsServers = process.env.DNS_SERVERS
   ?.split(",")
   .map((server) => server.trim())
@@ -36,25 +43,36 @@ const dnsServers = process.env.DNS_SERVERS
 
 if (dnsServers?.length) {
   setServers(dnsServers);
+
+  console.log("DNS servers configured:", dnsServers);
 }
 
+// ========================================
+// Redis Connection
+// ========================================
+
 const connection = createQueueConnection("worker");
+
+let shuttingDown = false;
+
+// ========================================
+// Monitoring Worker
+// ========================================
 
 const worker = new Worker(
   QUEUE_NAMES.MONITORING,
 
-  // BullMQ automatically provides the job parameter
   async (job) => {
     console.log("Processing job:", job.id);
     console.log("Job name:", job.name);
     console.log("Job data:", job.data);
-startNotificationWorker();
-    // Handle HTTP monitoring jobs
+
+    // HTTP monitoring jobs
     if (job.name === JOB_NAMES.HTTP_CHECK) {
       return await processHttpCheck(job);
     }
 
-    // Handle test jobs
+    // Test jobs
     if (job.name === JOB_NAMES.TEST) {
       await new Promise((resolve) => {
         setTimeout(resolve, 2000);
@@ -76,8 +94,16 @@ startNotificationWorker();
   }
 );
 
+// ========================================
+// Monitoring Worker Events
+// ========================================
+
 worker.on("ready", () => {
-  console.log("SitePulse worker is ready");
+  console.log("[Monitoring Worker] Ready");
+
+  if (!shuttingDown) {
+    startSchedulerReconciliation(60000);
+  }
 });
 
 worker.on("completed", (job, result) => {
@@ -86,28 +112,85 @@ worker.on("completed", (job, result) => {
 });
 
 worker.on("failed", (job, error) => {
-  console.error(`Job ${job?.id} failed:`, error.message);
+  console.error(
+    `Job ${job?.id} failed:`,
+    error.message
+  );
 });
 
 worker.on("error", (error) => {
-  console.error("Worker error:", error.message);
+  console.error(
+    "[Monitoring Worker] Error:",
+    error.message
+  );
 });
 
-let shuttingDown = false;
+// ========================================
+// Start Notification Worker
+// ========================================
+
+startNotificationWorker();
+
+// ========================================
+// Graceful Shutdown
+// ========================================
 
 async function shutdown() {
   if (shuttingDown) return;
-  await stopNotificationWorker();
-
-closeEmailTransporter();
 
   shuttingDown = true;
 
-  console.log("Shutting down worker...");
+  console.log("Shutting down SitePulse worker...");
 
-  await worker.close();
-  await connection.quit();
+  try {
+    // Stop scheduler reconciliation
+    await stopSchedulerReconciliation();
+
+    console.log("[Reconciliation] Stopped");
+
+    // Stop monitoring worker
+    await worker.close();
+
+    console.log("[Monitoring Worker] Stopped");
+
+    // Stop notification worker
+    await stopNotificationWorker();
+
+    console.log("[Notification Worker] Stopped");
+
+    // Close SMTP transporter
+    closeEmailTransporter();
+
+    console.log("[Email] Transporter closed");
+
+await getMonitoringQueue().close();
+
+    // Close monitoring worker Redis connection
+    if (connection.status !== "end") {
+      await connection.quit();
+    }
+
+    console.log("[Redis] Connections closed");
+
+    // Close MongoDB connection
+    await Monitor.db.close();
+
+    console.log("[MongoDB] Connection closed");
+
+    console.log("SitePulse worker stopped successfully");
+
+    process.exitCode = 0;
+
+  } catch (error) {
+    console.error("Shutdown failed:", error);
+
+    process.exitCode = 1;
+  }
 }
+
+// ========================================
+// Process Signal Handlers
+// ========================================
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
