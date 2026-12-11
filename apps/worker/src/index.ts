@@ -10,6 +10,7 @@ import {
   QUEUE_NAMES,
   JOB_NAMES,
   getMonitoringQueue,
+  getNotificationQueue
 } from "@sitepulse/queue";
 
 import { Monitor } from "@sitepulse/database";
@@ -31,6 +32,11 @@ import {
 import {
   closeEmailTransporter,
 } from "./services/email.service";
+
+import {
+  startNotificationDispatcher,
+  stopNotificationDispatcher,
+} from "./services/notification-dispatcher";
 
 // ========================================
 // DNS Configuration
@@ -130,6 +136,7 @@ worker.on("error", (error) => {
 // ========================================
 
 startNotificationWorker();
+startNotificationDispatcher(10000);
 
 // ========================================
 // Graceful Shutdown
@@ -143,41 +150,27 @@ async function shutdown() {
   console.log("Shutting down SitePulse worker...");
 
   try {
-    // Stop scheduler reconciliation
     await stopSchedulerReconciliation();
 
-    console.log("[Reconciliation] Stopped");
+    await stopNotificationDispatcher();
 
-    // Stop monitoring worker
     await worker.close();
 
-    console.log("[Monitoring Worker] Stopped");
-
-    // Stop notification worker
     await stopNotificationWorker();
 
-    console.log("[Notification Worker] Stopped");
-
-    // Close SMTP transporter
     closeEmailTransporter();
 
-    console.log("[Email] Transporter closed");
+    await getMonitoringQueue().close();
 
-await getMonitoringQueue().close();
+    await getNotificationQueue().close();
 
-    // Close monitoring worker Redis connection
     if (connection.status !== "end") {
       await connection.quit();
     }
 
-    console.log("[Redis] Connections closed");
-
-    // Close MongoDB connection
     await Monitor.db.close();
 
-    console.log("[MongoDB] Connection closed");
-
-    console.log("SitePulse worker stopped successfully");
+    console.log("SitePulse worker stopped");
 
     process.exitCode = 0;
 

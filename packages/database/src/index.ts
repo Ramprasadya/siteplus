@@ -90,3 +90,7 @@ export type {
 export {
   createNotification,
 } from "./services/notification.service";
+
+export {
+  createIncidentNotification,
+} from "./services/incident-notification.service";

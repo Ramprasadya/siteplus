@@ -1,157 +1,216 @@
 
-import { connectDB } from "../connection";
 import { Incident } from "../models/incident.model";
+import { Monitor } from "../models/monitor.model";
 import { MonitorCheck } from "../models/monitor-check.model";
 
-const FAILURE_THRESHOLD = 3;
+import {
+  createIncidentNotification,
+} from "./incident-notification.service";
 
-export interface IncidentResult {
-  action: "created" | "resolved" | "unchanged" | "skipped";
-  incidentId?: string;
-}
+const FAILURE_THRESHOLD = 3;
 
 export async function evaluateIncident(
   monitorId: string,
   workspaceId: string,
   checkId: string
-): Promise<IncidentResult> {
-  await connectDB();
+) {
+  return Incident.db.transaction(async (session) => {
 
-  await Incident.init();
+    const monitor = await Monitor.findOne({
+      _id: monitorId,
+      workspaceId,
+      isActive: true,
+    }).session(session);
 
-  const recentChecks = await MonitorCheck.find({
-    monitorId,
-    workspaceId,
-  })
-    .sort({
-      checkedAt: -1,
-      _id: -1,
+    if (!monitor) {
+      return null;
+    }
+
+    const checks = await MonitorCheck.find({
+      monitorId,
+      workspaceId,
     })
-    .limit(FAILURE_THRESHOLD)
-    .lean();
+      .sort({
+        checkedAt: -1,
+        _id: -1,
+      })
+      .limit(FAILURE_THRESHOLD)
+      .session(session);
 
-  const latestCheck = recentChecks[0];
+    const latestCheck = checks[0];
 
-  if (!latestCheck) {
-    return { action: "skipped" };
-  }
-
-  // Ignore older jobs that finish after a newer check.
-  if (latestCheck._id.toString() !== checkId) {
-    return { action: "skipped" };
-  }
-
-  const activeIncident = await Incident.findOne({
-    monitorId,
-    workspaceId,
-    status: "open",
-  });
-
-  // Case 1: Website recovered.
-  if (latestCheck.status === "up") {
-    if (!activeIncident) {
-      return { action: "unchanged" };
+    if (!latestCheck) {
+      return null;
     }
 
-    if (latestCheck.checkedAt < activeIncident.detectedAt) {
-      return { action: "skipped" };
+    // Ignore stale monitoring results.
+    if (latestCheck._id.toString() !== checkId) {
+      return null;
     }
 
-    const resolvedAt = latestCheck.checkedAt;
-
-    const duration = Math.max(
-      0,
-      Math.floor(
-        (
-          resolvedAt.getTime() -
-          activeIncident.startedAt.getTime()
-        ) / 1000
-      )
-    );
-
-    const result = await Incident.updateOne(
-      {
-        _id: activeIncident._id,
-        status: "open",
-      },
-      {
-        $set: {
-          status: "resolved",
-          resolvedAt,
-          duration,
-        },
-      }
-    );
-
-    if (!result.modifiedCount) {
-      return { action: "unchanged" };
-    }
-
-    return {
-      action: "resolved",
-      incidentId: activeIncident._id.toString(),
-    };
-  }
-
-  // Case 2: Website is still down.
-  if (activeIncident) {
-    return { action: "unchanged" };
-  }
-
-  // Case 3: Check consecutive failures.
-  const hasConsecutiveFailures =
-    recentChecks.length === FAILURE_THRESHOLD &&
-    recentChecks.every((check) => check.status === "down");
-
-  if (!hasConsecutiveFailures) {
-    return { action: "unchanged" };
-  }
-
-  // Checks are sorted newest to oldest.
-  const firstFailure =
-    recentChecks[recentChecks.length - 1]!;
-
-  // Prevent a retried check from reopening an old incident.
-  const previousIncident = await Incident.findOne({
-    monitorId,
-    workspaceId,
-    status: "resolved",
-    resolvedAt: { $gte: latestCheck.checkedAt },
-  }).lean();
-
-  if (previousIncident) {
-    return { action: "skipped" };
-  }
-
-  try {
-    const incident = await Incident.create({
+    const openIncident = await Incident.findOne({
       monitorId,
       workspaceId,
       status: "open",
+    }).session(session);
 
-      cause: latestCheck.error || "Website unavailable",
-      statusCode: latestCheck.statusCode,
+    // ====================================
+    // Resolve an existing incident
+    // ====================================
 
-      startedAt: firstFailure.checkedAt,
-      detectedAt: latestCheck.checkedAt,
+    if (latestCheck.status === "up") {
+
+      if (!openIncident) {
+        return null;
+      }
+
+      const resolvedAt = latestCheck.checkedAt;
+
+      const duration = Math.max(
+        0,
+        Math.floor(
+          (
+            resolvedAt.getTime() -
+            openIncident.startedAt.getTime()
+          ) / 1000
+        )
+      );
+
+      openIncident.status = "resolved";
+      openIncident.resolvedAt = resolvedAt;
+      openIncident.duration = duration;
+
+      await openIncident.save({ session });
+
+      await createIncidentNotification(
+        {
+          workspaceId,
+          monitorId,
+
+          incidentId:
+            openIncident._id.toString(),
+
+          event: "incident.resolved",
+
+          statusCode:
+            latestCheck.statusCode ?? null,
+
+          occurredAt: resolvedAt,
+          duration,
+        },
+        session
+      );
+
+      return {
+        event: "incident.resolved" as const,
+
+        incidentId:
+          openIncident._id.toString(),
+
+        duration,
+      };
+    }
+
+    // ====================================
+    // Prevent duplicate open incidents
+    // ====================================
+
+    if (openIncident) {
+      return null;
+    }
+
+    // ====================================
+    // Verify consecutive failures
+    // ====================================
+
+    const consecutiveFailures =
+      checks.length === FAILURE_THRESHOLD &&
+      checks.every(
+        (check) => check.status === "down"
+      );
+
+    if (!consecutiveFailures) {
+      return null;
+    }
+
+    const firstFailedCheck =
+      checks[checks.length - 1]!;
+
+    // Do not reopen an already resolved incident
+    // using the same historical failure records.
+
+    const previousIncident = await Incident.findOne({
+      monitorId,
+      workspaceId,
+      status: "resolved",
+    })
+      .sort({ resolvedAt: -1 })
+      .session(session);
+
+    if (
+      previousIncident?.resolvedAt &&
+      firstFailedCheck.checkedAt <=
+        previousIncident.resolvedAt
+    ) {
+      return null;
+    }
+
+    // ====================================
+    // Create a new incident
+    // ====================================
+
+    const incident = new Incident({
+      workspaceId,
+      monitorId,
+
+      status: "open",
+
+      cause:
+        latestCheck.error ||
+        `HTTP ${latestCheck.statusCode ?? "failure"}`,
+
+      statusCode:
+        latestCheck.statusCode ?? null,
+
+      startedAt:
+        firstFailedCheck.checkedAt,
+
+      detectedAt:
+        latestCheck.checkedAt,
 
       resolvedAt: null,
+
       duration: null,
     });
 
+    await incident.save({ session });
+
+    await createIncidentNotification(
+      {
+        workspaceId,
+        monitorId,
+
+        incidentId:
+          incident._id.toString(),
+
+        event: "incident.opened",
+
+        statusCode:
+          latestCheck.statusCode ?? null,
+
+        occurredAt:
+          latestCheck.checkedAt,
+
+        duration: null,
+      },
+      session
+    );
+
     return {
-      action: "created",
-      incidentId: incident._id.toString(),
+      event: "incident.opened" as const,
+
+      incidentId:
+        incident._id.toString(),
     };
-
-  } catch (error) {
-    // Another worker may have already created the incident.
-    if (
-      (error as { code?: number }).code === 11000
-    ) {
-      return { action: "unchanged" };
-    }
-
-    throw error;
-  }
+  });
 }

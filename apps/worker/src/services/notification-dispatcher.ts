@@ -100,3 +100,94 @@ export async function dispatchPendingNotifications() {
     failed,
   };
 }
+
+
+
+let dispatcherRunning = false;
+
+let dispatcherStopped = true;
+
+let dispatcherTimer:
+  ReturnType<typeof setTimeout> | null = null;
+
+let currentDispatch: Promise<void> | null = null;
+
+export function startNotificationDispatcher(
+  interval = 10000
+): void {
+
+  if (!dispatcherStopped) {
+    return;
+  }
+
+  dispatcherStopped = false;
+
+  async function execute() {
+
+    if (
+      dispatcherStopped ||
+      dispatcherRunning
+    ) {
+      return;
+    }
+
+    dispatcherRunning = true;
+
+    try {
+
+      const result =
+        await dispatchPendingNotifications();
+
+      if (result.scanned > 0) {
+
+        console.log(
+          "[Notification Dispatcher]",
+          result
+        );
+      }
+
+    } catch (error) {
+
+      console.error(
+        "[Notification Dispatcher] Failed:",
+        error
+      );
+
+    } finally {
+
+      dispatcherRunning = false;
+
+      if (!dispatcherStopped) {
+
+        dispatcherTimer = setTimeout(() => {
+
+          currentDispatch = execute();
+
+        }, interval);
+      }
+    }
+  }
+
+  currentDispatch = execute();
+
+  console.log("[Notification Dispatcher] Started");
+}
+
+export async function stopNotificationDispatcher():
+  Promise<void> {
+
+  dispatcherStopped = true;
+
+  if (dispatcherTimer) {
+
+    clearTimeout(dispatcherTimer);
+
+    dispatcherTimer = null;
+  }
+
+  await currentDispatch;
+
+  currentDispatch = null;
+
+  console.log("[Notification Dispatcher] Stopped");
+}
