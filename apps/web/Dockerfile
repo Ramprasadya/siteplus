@@ -23,6 +23,9 @@ COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
+ARG MONGODB_URI=mongodb://127.0.0.1:27017/sitepulse-build
+ENV MONGODB_URI=$MONGODB_URI
+
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm --filter web build
