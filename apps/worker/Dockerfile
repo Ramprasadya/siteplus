@@ -13,6 +13,7 @@ COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm --filter worker... install --prod --frozen-lockfile
 
+    
 ENV NODE_ENV=production
 
 RUN chown -R node:node /app
