@@ -1,159 +1,202 @@
-# Turborepo starter
+# SitePulse — Website & API Monitoring SaaS
 
-This Turborepo starter is maintained by the Turborepo core team.
+SitePulse is a full-stack, multi-tenant website monitoring platform designed to help developers and teams monitor service availability, analyze response times, detect incidents and manage automated notifications.
 
-## Using this example
+## Screenshots
 
-Run the following command:
+### Homepage
+![Homepage](docs/screenshots/homepage.png)
 
-```sh
-npx create-turbo@latest
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Analytics
+![Analytics](docs/screenshots/analytics.png)
+
+### Incident Management
+![Incidents](docs/screenshots/incidents.png)
+
+### Public Status Page
+![Status Page](docs/screenshots/status-page.png)
+
+## Features
+
+- **Website and API Monitoring:** Automated HTTP health checks with configurable monitoring intervals.
+- **Performance Analytics:** Historical response times, check success rates and performance charts.
+- **Incident Management:** Automatic downtime detection and recovery tracking.
+- **Email Notifications:** Persistent downtime and recovery notifications with retry mechanisms.
+- **Multi-tenant Workspaces:** Isolated personal and team workspaces.
+- **Role-Based Access Control:** Owner, Admin, Member and Viewer permissions.
+- **Team Management:** Add registered users, manage roles and remove members.
+- **Public Status Pages:** Share selected service availability with customers.
+- **Scheduler Reconciliation:** Automatically restore missing monitoring schedules.
+- **Authentication:** Credentials-based authentication and Google/GitHub OAuth.
+- **Notification Preferences:** Configure workspace-level email alerts.
+- **Docker Support:** Containerized web application, background worker and Redis infrastructure.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript, Tailwind CSS |
+| Backend | Node.js, Next.js Route Handlers |
+| Database | MongoDB, Mongoose |
+| Queue | Redis, BullMQ |
+| Authentication | Auth.js, OAuth |
+| Validation | Zod |
+| Charts | Recharts |
+| Email | Nodemailer, SMTP |
+| Architecture | Turborepo, pnpm Workspaces |
+| Infrastructure | Docker, Docker Compose |
+| Web Hosting | Vercel |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Users] --> B[Next.js Web Application]
+    B --> C[Authentication and RBAC]
+    C --> D[MongoDB]
+    B --> E[Redis and BullMQ]
+    E --> F[Background Worker]
+    F --> G[HTTP Monitoring Engine]
+    G --> H[Public Websites and APIs]
+    F --> D
+    D --> I[Incident Detection]
+    I --> J[Notification Outbox]
+    J --> E
+    E --> K[Notification Worker]
+    K --> L[SMTP Provider]
+    D --> M[Public Status Pages]
 ```
 
-## What's inside?
+## Monorepo Structure
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```text
+sitepulse/
+├── apps/
+│   ├── web/
+│   └── worker/
+├── packages/
+│   ├── database/
+│   ├── monitoring/
+│   ├── queue/
+│   ├── redis/
+│   ├── validation/
+│   ├── ui/
+│   ├── eslint-config/
+│   └── typescript-config/
+├── docs/
+├── docker-compose.yml
+├── pnpm-workspace.yaml
+├── turbo.json
+└── README.md
 ```
 
-Without global `turbo`, use your package manager:
+## Monitoring Workflow
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+1. A user creates a website or API monitor.
+2. The application registers a recurring BullMQ job.
+3. The background worker executes HTTP health checks.
+4. Monitoring results are stored in MongoDB.
+5. Three consecutive failed checks trigger an incident.
+6. A persistent notification record is created.
+7. The notification worker processes email delivery.
+8. A successful subsequent check resolves the incident.
+9. Scheduler reconciliation restores missing monitoring schedules.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24
+- pnpm
+- MongoDB or MongoDB Atlas
+- Redis
+- Docker Desktop (optional)
+- SMTP account for email notifications
+
+### Installation
+
+```bash
+git https://github.com/Ramprasadya/siteplus
+cd siteplus
+pnpm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Environment Variables
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Create `apps/web/.env.local` and `apps/worker/.env` using the corresponding `.env.example` files.
 
-```sh
-turbo build --filter=docs
+Configure MongoDB, Redis, Auth.js, OAuth credentials and SMTP settings.
+
+Both applications must connect to the same MongoDB and Redis instances.
+
+Never commit actual environment credentials.
+
+### Development
+
+```bash
+pnpm --parallel --filter web --filter worker run dev
 ```
 
-Without global `turbo`:
+Open `http://localhost:3000`.
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+### Type Checking
+
+```bash
+pnpm -r --if-present run check-types
 ```
 
-### Develop
+### Production Build
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+pnpm --filter web build
 ```
 
-Without global `turbo`, use your package manager:
+### Docker
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+Configure the Docker environment files before starting the application.
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Deployment
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+The Next.js application is hosted on Vercel.
 
-```sh
-turbo dev --filter=web
-```
+The monitoring worker requires a continuously running Node.js environment with access to the same cloud Redis and MongoDB databases.
 
-Without global `turbo`:
+Production email notifications require a configured SMTP provider.
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## Security
 
-### Remote Caching
+SitePulse incorporates:
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+- Workspace-level data isolation.
+- Role-based authorization.
+- Request validation using Zod.
+- Authentication rate limiting.
+- Server-side URL validation and SSRF mitigation.
+- Protected API endpoints.
+- Notification deduplication.
+- Explicit public monitor visibility controls.
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+## Engineering Concepts
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+This project demonstrates multi-tenant SaaS architecture, asynchronous job processing, MongoDB aggregation pipelines, database transactions, transactional outbox patterns, background scheduling, authentication, authorization and containerization.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Project Status
 
-```sh
-cd my-turborepo
-turbo login
-```
+Portfolio MVP.
 
-Without global `turbo`, use your package manager:
+Advanced billing, additional monitoring protocols, invitation-based membership and distributed worker scaling are outside the current scope.
 
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
+## Author
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+Ramprasad Yadav
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+Full-stack web developer focused on building scalable applications with modern JavaScript and TypeScript technologies.
