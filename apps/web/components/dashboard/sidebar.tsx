@@ -62,13 +62,13 @@ const navigation = [
     label: "Analytics",
     href: `/dashboard/${workspaceId}/analytics`,
     icon: ChartNoAxesCombined,
-    disabled: true,
+    disabled: false,
   },
   {
     label: "Incidents",
     href: `/dashboard/${workspaceId}/incidents`,
     icon: TriangleAlert,
-    disabled: true,
+    disabled: false,
   },
   {
     label: "Team members",
@@ -131,7 +131,7 @@ const navigation = [
               : pathname === item.href ||
               pathname.startsWith(`${item.href}/`);
 
-          if (!item?.enabled) {
+          if (item?.disabled) {
             return (
               <div
                 key={item.href}
