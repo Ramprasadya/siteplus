@@ -74,13 +74,13 @@ const navigation = [
     label: "Team members",
     href: `/dashboard/${workspaceId}/members`,
     icon: Users,
-    disabled: true,
+    disabled: false,
   },
   {
     label: "Settings",
     href: `/dashboard/${workspaceId}/settings`,
     icon: Settings,
-    disabled: true,
+    disabled: false,
   },
   {
     label: "Notifications",

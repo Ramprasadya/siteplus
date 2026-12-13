@@ -49,3 +49,11 @@ export {
 export type {
   StatusPageInput,
 } from "./status-page.schema";
+
+
+export {
+  assignableRoleSchema,
+  addWorkspaceMemberSchema,
+  updateWorkspaceMemberSchema,
+  updateWorkspaceSettingsSchema,
+} from "./workspace-management.schema";
