@@ -3,16 +3,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell } from "lucide-react";
 import {
-  Activity,
   LayoutDashboard,
   Globe,
   ChartNoAxesCombined,
   TriangleAlert,
   Users,
   Settings,
+  Bell,
   LogOut,
+  ActivityIcon,
 } from "lucide-react";
 
 import {
@@ -43,56 +43,58 @@ export function Sidebar({
 
   const baseUrl = `/dashboard/${workspaceId}`;
 
-  const navigation = [
-    {
-      label: "Overview",
-      href: baseUrl,
-      icon: LayoutDashboard,
-      enabled: true,
-    },
-    {
-      label: "Monitors",
-      href: `${baseUrl}/monitors`,
-      icon: Globe,
-      enabled: true,
-    },
-    {
-      label: "Analytics",
-      href: `${baseUrl}/analytics`,
-      icon: ChartNoAxesCombined,
-      enabled: false,
-    },
-    {
-      label: "Incidents",
-      href: `${baseUrl}/incidents`,
-      icon: TriangleAlert,
-      enabled: false,
-    },
-    {
-      label: "Team members",
-      href: `${baseUrl}/members`,
-      icon: Users,
-      enabled: false,
-    },
-    {
-      label: "Settings",
-      href: `${baseUrl}/settings`,
-      icon: Settings,
-      enabled: false,
-    },
-    {
-      label: "Notifications",
-      href: `/dashboard/${workspaceId}/notifications`,
-      icon: Bell,
-      disabled: false,
-    },
-    {
-      label: "Status page",
-      href: `/dashboard/${workspaceId}/status-page`,
-      icon: Globe,
-      disabled: false,
-    }
-  ];
+
+
+const navigation = [
+  {
+    label: "Overview",
+    href: `/dashboard/${workspaceId}`,
+    icon: LayoutDashboard,
+    disabled: false,
+  },
+  {
+    label: "Monitors",
+    href: `/dashboard/${workspaceId}/monitors`,
+    icon: Globe,
+    disabled: false,
+  },
+  {
+    label: "Analytics",
+    href: `/dashboard/${workspaceId}/analytics`,
+    icon: ChartNoAxesCombined,
+    disabled: true,
+  },
+  {
+    label: "Incidents",
+    href: `/dashboard/${workspaceId}/incidents`,
+    icon: TriangleAlert,
+    disabled: true,
+  },
+  {
+    label: "Team members",
+    href: `/dashboard/${workspaceId}/members`,
+    icon: Users,
+    disabled: true,
+  },
+  {
+    label: "Settings",
+    href: `/dashboard/${workspaceId}/settings`,
+    icon: Settings,
+    disabled: true,
+  },
+  {
+    label: "Notifications",
+    href: `/dashboard/${workspaceId}/notifications`,
+    icon: Bell,
+    disabled: false,
+  },
+  {
+    label: "Status page",
+    href: `/dashboard/${workspaceId}/status-page`,
+    icon: Globe,
+    disabled: false,
+  },
+];
 
   return (
     <aside className="flex h-full w-full flex-col border-r border-zinc-200 bg-zinc-50 p-4">
@@ -101,7 +103,7 @@ export function Sidebar({
         href="/dashboard"
         className="mb-8 flex items-center gap-2 px-2 text-xl font-semibold"
       >
-        <Activity className="size-7 text-emerald-600" />
+        <ActivityIcon className="size-7 text-emerald-600" />
         SitePulse
       </Link>
 
@@ -119,7 +121,7 @@ export function Sidebar({
           Monitoring
         </p>
 
-        {navigation.map((item) => {
+        {navigation.map((item:any) => {
 
           const Icon = item.icon;
 
@@ -129,7 +131,7 @@ export function Sidebar({
               : pathname === item.href ||
               pathname.startsWith(`${item.href}/`);
 
-          if (!item.enabled) {
+          if (!item?.enabled) {
             return (
               <div
                 key={item.href}
