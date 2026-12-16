@@ -1,11 +1,9 @@
 {
-  "$schema": "https://sitepulse-21.vercel.app/vercel.json",
-
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "echo worker-ready",
+  "buildCommand": "mkdir -p public && echo 'SitePulse Background Worker' > public/index.html",
   "outputDirectory": "public",
   "installCommand": "echo skipping-install",
-
   "daemons": {
     "worker": {
       "root": ".",
