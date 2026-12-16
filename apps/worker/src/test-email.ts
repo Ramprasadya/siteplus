@@ -6,11 +6,24 @@ import {
   closeEmailTransporter,
 } from "./services/email.service";
 
+console.log({
+host: process.env.SMTP_HOST,
+port: process.env.SMTP_PORT,
+secure: process.env.SMTP_SECURE,
+user: process.env.SMTP_USER,
+passwordLength: process.env.SMTP_PASSWORD?.length,
+passwordExists: Boolean(process.env.SMTP_PASSWORD),
+passwordContainsSpaces: /\s/.test(
+  process.env.SMTP_PASSWORD ?? ""
+),
+});
 async function main() {
+
+
   await verifyEmailConnection();
 
   const result = await sendEmail({
-    to: "test@example.com",
+    to: "yadavramprasad563@gmail.com",
 
     subject: "SitePulse email service test",
 
