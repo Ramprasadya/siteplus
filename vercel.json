@@ -1,4 +1,9 @@
 {
+  "framework": null,
+  "buildCommand": "echo worker-ready",
+  "outputDirectory": "public",
+  "installCommand": "echo skipping-install",
+
   "daemons": {
     "worker": {
       "root": ".",
