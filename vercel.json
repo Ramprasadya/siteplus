@@ -1,4 +1,6 @@
 {
+  "$schema": "https://sitepulse-21.vercel.app/vercel.json",
+
   "framework": null,
   "buildCommand": "echo worker-ready",
   "outputDirectory": "public",
