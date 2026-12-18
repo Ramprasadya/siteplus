@@ -20,14 +20,6 @@ export const runtime = "nodejs";
 export async function POST(
   request: NextRequest
 ): Promise<NextResponse> {
-  // Temporary restriction until rate limiting is added.
-  if (process.env.NODE_ENV !== "development") {
-    return NextResponse.json(
-      { message: "Not found" },
-      { status: 404 }
-    );
-  }
-
   try {
     let body: unknown;
 
