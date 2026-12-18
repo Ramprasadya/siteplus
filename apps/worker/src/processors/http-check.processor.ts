@@ -122,7 +122,7 @@ export async function processHttpCheck(
     check._id.toString()
   );
 
-  console.log("Incident evaluation:", incident);
+  // console.log("Incident evaluation:", incident);
 
   return {
     monitorId,
